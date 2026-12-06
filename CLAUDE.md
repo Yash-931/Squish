@@ -1,5 +1,5 @@
 ## What are we building:
-- We are building a everything kind of app for macbooks. It will remain opensource.
+- We are building a everything kind of app for macbooks. It will remain opensource. All the files will remain in the user's machine and never leave it for processing (this is an important thing for privacy)
 
 - Think of it like, it has all the utility tools one might need like image compression below a specific size, video compression, pdf editing, merging, splitting etc
 
