@@ -8,6 +8,7 @@ struct SquishApp: App {
     init() {
         ToolRegistry.shared.register(ImageCompressorTool())
         ToolRegistry.shared.register(PDFToolsTool())
+        ToolRegistry.shared.register(VideoCompressorTool())
     }
 
     var body: some Scene {

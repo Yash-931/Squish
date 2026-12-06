@@ -4,26 +4,12 @@ import UniformTypeIdentifiers
 import SquishCore
 
 struct ImageCompressorView: View {
-    private enum SizeUnit: String, CaseIterable, Identifiable {
-        case kb = "KB"
-        case mb = "MB"
-
-        var id: String { rawValue }
-
-        var bytesPerUnit: Int {
-            switch self {
-            case .kb: return 1024
-            case .mb: return 1024 * 1024
-            }
-        }
-    }
-
     private let engine = ImageCompressorEngine()
 
     @State private var sourceURL: URL?
     @State private var originalByteCount: Int?
     @State private var targetValueText = "500"
-    @State private var targetUnit: SizeUnit = .kb
+    @State private var targetUnit: TargetSizeField.Unit = .kb
     @State private var isProcessing = false
     @State private var isDropTargeted = false
     @State private var isFileImporterPresented = false
@@ -31,8 +17,7 @@ struct ImageCompressorView: View {
     @State private var errorMessage: String?
 
     private var targetBytes: Int? {
-        guard let value = Double(targetValueText), value > 0 else { return nil }
-        return Int(value * Double(targetUnit.bytesPerUnit))
+        TargetSizeField.Unit.targetBytes(valueText: targetValueText, unit: targetUnit)
     }
 
     var body: some View {
@@ -102,17 +87,7 @@ struct ImageCompressorView: View {
 
     private var targetSizeControls: some View {
         HStack {
-            Text("Target size:")
-            TextField("500", text: $targetValueText)
-                .frame(width: 80)
-                .textFieldStyle(.roundedBorder)
-            Picker("Unit", selection: $targetUnit) {
-                ForEach(SizeUnit.allCases) { unit in
-                    Text(unit.rawValue).tag(unit)
-                }
-            }
-            .labelsHidden()
-            .frame(width: 80)
+            TargetSizeField(valueText: $targetValueText, unit: $targetUnit)
 
             Spacer()
 

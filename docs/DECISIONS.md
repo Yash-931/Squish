@@ -2,6 +2,54 @@
 
 Short log of non-obvious tradeoffs. Newest first.
 
+## `AVAssetExportSession.fileLengthLimit` instead of a hand-rolled bitrate pipeline
+
+**Context:** Video compression needed to hit a target file size, the same
+headline feature as Image Compressor but for video. The "proper" way to
+guarantee an exact bitrate is a manual `AVAssetReader`/`AVAssetWriter`
+pipeline: decode to pixel buffers, re-encode at a computed bitrate,
+handle audio tracks and orientation metadata separately — real
+complexity, and a lot of surface area for subtle bugs.
+
+**Decision:** Use `AVAssetExportSession`'s `fileLengthLimit` property —
+Apple's own documented mechanism for exactly this ("export output no
+larger than N bytes," adjusting bitrate internally). Verified empirically
+with a real encode in
+[VideoCompressorEngineTests.swift](../Tests/SquishCoreTests/VideoCompressorEngineTests.swift)
+rather than trusting the docs blindly, given how many "should work per
+the docs" assumptions this project has already had to walk back. It does
+work as documented.
+
+**Tradeoff:** Less control than a manual pipeline — can't independently
+tune audio bitrate, can't downscale resolution as a second lever the way
+Image Compressor does when quality alone can't reach a tiny target.
+Good enough for v1; revisit with a manual pipeline only if that control
+turns out to actually matter to someone.
+
+## Video test fixture uses random-noise frames, not solid color
+
+**Context:** `VideoCompressorEngineTests` needed a source video
+guaranteed to need real compression to shrink, to make "does the output
+end up smaller" a meaningful assertion rather than a trivial pass.
+
+**Problem:** First attempt filled each frame with a single uniform byte
+value (`memset`). H.264's inter-frame prediction crushed a 2-second clip
+requested at 8 Mbps down to **2.2 KB** regardless of the requested
+bitrate — a flat-color video has essentially zero information after the
+first frame, so the encoder had nothing to spend bits on. That made the
+"source is bigger than target" sanity check fail immediately, not because
+compression was broken but because the fixture was accidentally already
+smaller than any realistic target.
+
+**Decision:** Fill each frame with `arc4random_buf` noise instead.
+Uncorrelated random pixels are close to incompressible, so the fixture
+reliably produces a large source file that genuinely needs the target
+bitrate to shrink — the property the test actually depends on.
+
+**Revisit if:** never, really — this is specifically a test-fixture
+property; real-world videos are correlated (unlike noise) and compress
+fine under `fileLengthLimit` regardless.
+
 ## PDF merge/split run synchronously on the main thread
 
 **Context:** Image Compressor's engine runs via `Task.detached` off the
