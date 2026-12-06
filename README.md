@@ -1,4 +1,4 @@
-# Mac Everything
+# Squish
 
 An open-source, native macOS utility toolbox — image compression, video
 compression, PDF editing/merging/splitting, and more, all in one app.
@@ -19,7 +19,7 @@ they are.
 ```sh
 swift build   # compile
 swift run     # compile and launch
-swift test    # run MacEverythingCore's unit tests
+swift test    # run SquishCore's unit tests
 ```
 
 Or open `Package.swift` directly in Xcode.

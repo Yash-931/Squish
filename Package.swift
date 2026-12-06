@@ -2,22 +2,22 @@
 import PackageDescription
 
 let package = Package(
-    name: "MacEverything",
+    name: "Squish",
     platforms: [.macOS(.v14)],
     targets: [
         .target(
-            name: "MacEverythingCore",
-            path: "Sources/MacEverythingCore"
+            name: "SquishCore",
+            path: "Sources/SquishCore"
         ),
         .executableTarget(
-            name: "MacEverything",
-            dependencies: ["MacEverythingCore"],
-            path: "Sources/MacEverything"
+            name: "Squish",
+            dependencies: ["SquishCore"],
+            path: "Sources/Squish"
         ),
         .testTarget(
-            name: "MacEverythingCoreTests",
-            dependencies: ["MacEverythingCore"],
-            path: "Tests/MacEverythingCoreTests"
+            name: "SquishCoreTests",
+            dependencies: ["SquishCore"],
+            path: "Tests/SquishCoreTests"
         ),
     ]
 )

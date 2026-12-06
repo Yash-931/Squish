@@ -1,5 +1,5 @@
 import SwiftUI
-import MacEverythingCore
+import SquishCore
 
 struct ContentView: View {
     @ObservedObject private var registry = ToolRegistry.shared

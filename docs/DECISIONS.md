@@ -2,6 +2,25 @@
 
 Short log of non-obvious tradeoffs. Newest first.
 
+## Explicit `NSApp.activate` on launch
+
+**Context:** Running via `swift run` from Terminal, buttons worked but
+text fields couldn't be typed into — clicks landed, keystrokes didn't.
+
+**Problem:** This is a bare SPM executable, not a Launch-Services-registered
+`.app` bundle. Terminal can stay the keyboard-focus-holding app even after
+the SwiftUI window appears frontmost, so clicks (window-targeted) still
+work but typed keys (routed to whichever app is "active") never arrive.
+
+**Decision:** Added `AppDelegate` (`Sources/Squish/AppDelegate.swift`)
+wired via `@NSApplicationDelegateAdaptor`, calling
+`NSApp.activate(ignoringOtherApps: true)` in `applicationDidFinishLaunching`.
+Forces the app to the foreground unconditionally on launch.
+
+**Revisit if:** the app later gets a real `.app` bundle for distribution —
+Launch Services activation then works normally and this becomes
+redundant-but-harmless; no need to remove it pre-emptively.
+
 ## NSSavePanel instead of SwiftUI's `.fileExporter`
 
 **Context:** Image Compressor needs a "Save As…" flow for the compressed
@@ -19,14 +38,14 @@ control over the panel.
 **Revisit if:** a future SDK resolves the `.fileExporter` ambiguity and a
 reason to prefer the SwiftUI-native API shows up (there isn't one now).
 
-## Split into `MacEverythingCore` (library) + `MacEverything` (executable)
+## Split into `SquishCore` (library) + `Squish` (executable)
 
 **Context:** Image Compressor's core algorithm (binary-search JPEG quality
 to hit a target size) is non-trivial and needed real unit tests, not just
 "does the app launch" smoke checks.
 
 **Decision:** Pulled `Tool`/`ToolRegistry`/engines into a separate
-`MacEverythingCore` library target. `Tests/MacEverythingCoreTests` depends
+`SquishCore` library target. `Tests/SquishCoreTests` depends
 on the library directly, sidestepping any question of whether SwiftPM's
 test targets can cleanly test an `executableTarget`. The app target now
 depends on Core and holds only UI.

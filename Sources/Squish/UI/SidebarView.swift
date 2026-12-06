@@ -1,5 +1,5 @@
 import SwiftUI
-import MacEverythingCore
+import SquishCore
 
 struct SidebarView: View {
     @ObservedObject private var registry = ToolRegistry.shared
@@ -19,7 +19,7 @@ struct SidebarView: View {
                 }
             }
         }
-        .navigationTitle("Mac Everything")
+        .navigationTitle("Squish")
         .frame(minWidth: 200)
     }
 }

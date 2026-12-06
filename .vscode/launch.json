@@ -5,20 +5,20 @@
       "request": "launch",
       "args": [],
       "cwd": "${workspaceFolder:mac-everything}",
-      "name": "Debug MacEverything",
-      "target": "MacEverything",
+      "name": "Debug Squish",
+      "target": "Squish",
       "configuration": "debug",
-      "preLaunchTask": "swift: Build Debug MacEverything"
+      "preLaunchTask": "swift: Build Debug Squish"
     },
     {
       "type": "swift",
       "request": "launch",
       "args": [],
       "cwd": "${workspaceFolder:mac-everything}",
-      "name": "Release MacEverything",
-      "target": "MacEverything",
+      "name": "Release Squish",
+      "target": "Squish",
       "configuration": "release",
-      "preLaunchTask": "swift: Build Release MacEverything"
+      "preLaunchTask": "swift: Build Release Squish"
     }
   ]
 }

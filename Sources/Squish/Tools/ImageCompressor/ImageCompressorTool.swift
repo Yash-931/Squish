@@ -1,5 +1,5 @@
 import SwiftUI
-import MacEverythingCore
+import SquishCore
 
 struct ImageCompressorTool: Tool {
     let id = "image-compressor"

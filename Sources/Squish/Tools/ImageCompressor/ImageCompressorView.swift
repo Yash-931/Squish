@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
-import MacEverythingCore
+import SquishCore
 
 struct ImageCompressorView: View {
     private enum SizeUnit: String, CaseIterable, Identifiable {

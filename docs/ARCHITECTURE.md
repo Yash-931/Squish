@@ -7,14 +7,14 @@ Opening `Package.swift` in Xcode gives the full IDE experience (previews,
 debugging); `swift build` / `swift run` / `swift test` work from the CLI too.
 
 ```
-Sources/MacEverythingCore/     — pure logic, no app-shell dependencies
+Sources/SquishCore/     — pure logic, no app-shell dependencies
   Tool.swift                   — Tool protocol + AnyTool type-eraser
   ToolRegistry.swift           — holds the list of registered tools
   ImageCompressor/
     ImageCompressorEngine.swift — target-file-size JPEG compression
 
-Sources/MacEverything/         — the app itself (executable target)
-  MacEverythingApp.swift       — @main entry point; registers tools here
+Sources/Squish/         — the app itself (executable target)
+  SquishApp.swift       — @main entry point; registers tools here
   UI/
     ContentView.swift          — top-level NavigationSplitView
     SidebarView.swift          — tool list / empty state
@@ -23,14 +23,14 @@ Sources/MacEverything/         — the app itself (executable target)
   Utilities/
     ByteFormatter.swift        — shared "482 KB"-style size formatting
 
-Tests/MacEverythingCoreTests/  — unit tests for MacEverythingCore
+Tests/SquishCoreTests/  — unit tests for SquishCore
 ```
 
-`MacEverythingCore` has no SwiftUI-app dependency beyond importing SwiftUI
+`SquishCore` has no SwiftUI-app dependency beyond importing SwiftUI
 for `AnyView`/`Tool`; its actual processing logic (like
 `ImageCompressorEngine`) has zero UI dependency, which is what makes it
-unit-testable without launching the app. `MacEverything` (the executable)
-depends on `MacEverythingCore` and owns everything UI-specific. See
+unit-testable without launching the app. `Squish` (the executable)
+depends on `SquishCore` and owns everything UI-specific. See
 [DECISIONS.md](DECISIONS.md) for why the split exists.
 
 ## Plugin model
@@ -47,7 +47,7 @@ protocol Tool {
 ```
 
 and registers itself with `ToolRegistry.shared.register(...)` — currently
-done in `MacEverythingApp.init()`. The sidebar and detail pane only ever
+done in `SquishApp.init()`. The sidebar and detail pane only ever
 read from `ToolRegistry.tools`; they have no knowledge of individual
 tools, so adding a new one never requires touching shared UI code.
 
@@ -61,7 +61,7 @@ tools, so adding a new one never requires touching shared UI code.
   downscaling resolution if quality alone can't reach the target. Always
   best-effort — never throws just because the target is unreachable;
   reports `metTarget: false` instead. See
-  [ImageCompressorEngineTests.swift](../Tests/MacEverythingCoreTests/ImageCompressorEngineTests.swift)
+  [ImageCompressorEngineTests.swift](../Tests/SquishCoreTests/ImageCompressorEngineTests.swift)
   for the behavior this locks in.
 - `ImageCompressorTool` (in the app target): the `Tool` conformance —
   just id/name/icon and a pointer to the view.

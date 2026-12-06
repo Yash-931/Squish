@@ -1,8 +1,10 @@
 import SwiftUI
-import MacEverythingCore
+import SquishCore
 
 @main
-struct MacEverythingApp: App {
+struct SquishApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     init() {
         ToolRegistry.shared.register(ImageCompressorTool())
     }

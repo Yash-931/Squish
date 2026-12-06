@@ -2,7 +2,7 @@ import XCTest
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
-@testable import MacEverythingCore
+@testable import SquishCore
 
 final class ImageCompressorEngineTests: XCTestCase {
     private let engine = ImageCompressorEngine()
