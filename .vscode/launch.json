@@ -1,0 +1,24 @@
+{
+  "configurations": [
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:mac-everything}",
+      "name": "Debug MacEverything",
+      "target": "MacEverything",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug MacEverything"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:mac-everything}",
+      "name": "Release MacEverything",
+      "target": "MacEverything",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release MacEverything"
+    }
+  ]
+}
