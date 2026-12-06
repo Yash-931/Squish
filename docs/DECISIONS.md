@@ -2,6 +2,62 @@
 
 Short log of non-obvious tradeoffs. Newest first.
 
+## PDF merge/split run synchronously on the main thread
+
+**Context:** Image Compressor's engine runs via `Task.detached` off the
+main thread, since its quality binary-search is real CPU work. PDF
+merge/split needed the same question answered.
+
+**Problem:** `PDFMergeEngine.merge`/`PDFSplitEngine.split` return a
+`PDFDocument` — a mutable AppKit/PDFKit reference type with no `Sendable`
+conformance. Handing one from a detached task back to the main actor is
+exactly the kind of cross-actor sharing Sendable checking exists to catch.
+
+**Decision:** Run both synchronously on the main thread — no `Task`,
+no `Task.detached`. Copying/combining PDF pages is fast for realistic
+document sizes (not an iterative search like image compression), so the
+UI cost is negligible, and it sidesteps the Sendable question entirely
+rather than reaching for `@unchecked Sendable` to paper over it.
+
+**Revisit if:** someone merges/splits a genuinely huge PDF (hundreds of
+MB, thousands of pages) and the UI visibly stalls — then it's worth
+actually solving the Sendable question properly rather than avoiding it.
+
+## Up/down buttons instead of drag-to-reorder for the merge file list
+
+**Context:** Image Compressor's merge mode needs the user to control
+input file order.
+
+**Decision:** Plain chevron up/down buttons per row, not SwiftUI
+`List.onMove` drag reordering. `onMove`'s edit-mode/drag-handle behavior
+is iOS-shaped and its exact behavior on macOS `List` wasn't a sure thing
+worth gambling on, given how many macOS-specific SwiftUI surprises this
+project has already hit (`.fileExporter` overload ambiguity, the
+existential-keypath compiler crash, bare-executable activation quirks).
+Up/down buttons are a few lines, impossible to get subtly wrong, and
+perfectly adequate for reordering a handful of files.
+
+**Revisit if:** merge lists regularly have 10+ files and reordering by
+button starts to feel tedious — drag-and-drop would be worth the risk at
+that point.
+
+## `kCGPDFContextMediaBox` needs its value as `CFData`, not a raw `CGRect`
+
+**Context:** Test fixtures generate multi-page PDFs with distinguishable
+page sizes, to verify merge/split preserve page order without needing to
+render or parse real content.
+
+**Problem:** First attempt passed the `CGRect` directly as the dictionary
+value for `kCGPDFContextMediaBox` in `beginPDFPage(_:)`. It was silently
+ignored — every page came out sized like the *first* page, not its own
+size — which looked like a merge/split ordering bug until the fixture
+itself was the actual culprit.
+
+**Decision:** Wrap the `CGRect` as `Data` (via `Data(bytes:count:)`)
+before putting it in the page-info dictionary, per what the key actually
+expects. Worth remembering if any future feature generates PDFs directly
+with Core Graphics (not just tests) — the same gotcha will resurface.
+
 ## Explicit `NSApp.activate` on launch
 
 **Context:** Running via `swift run` from Terminal, buttons worked but

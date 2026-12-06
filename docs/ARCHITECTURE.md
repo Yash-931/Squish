@@ -12,9 +12,15 @@ Sources/SquishCore/     — pure logic, no app-shell dependencies
   ToolRegistry.swift           — holds the list of registered tools
   ImageCompressor/
     ImageCompressorEngine.swift — target-file-size JPEG compression
+  PDFTools/
+    PDFToolError.swift          — shared error type for merge + split
+    PDFMergeEngine.swift        — combines PDFs into one, given order
+    PDFSplitEngine.swift        — splits one PDF by page ranges
+    PDFPageRangeParser.swift    — parses "1-3, 5, 7-9"-style input
 
 Sources/Squish/         — the app itself (executable target)
   SquishApp.swift       — @main entry point; registers tools here
+  AppDelegate.swift           — forces foreground/key-window on launch
   UI/
     ContentView.swift          — top-level NavigationSplitView
     SidebarView.swift          — tool list / empty state
@@ -73,9 +79,36 @@ tools, so adding a new one never requires touching shared UI code.
 This is the template later tools should follow: engine logic in Core with
 tests, a thin `Tool` conformance and view in the app target.
 
+## Tool anatomy: PDF Merge & Split
+
+One `Tool` (`PDFToolsTool`), one sidebar entry, with a segmented Merge/Split
+mode switch inside — not two separate tools, since both are PDFKit page
+operations on the same kind of input.
+
+- `PDFMergeEngine` / `PDFSplitEngine` (Core, PDFKit, no SwiftUI): merge
+  takes an ordered list of file URLs and returns one `PDFDocument`; split
+  takes a URL and 1-based inclusive page ranges and returns one
+  `PDFDocument` per range. Both always `.copy()` each `PDFPage` before
+  inserting it into an output document — inserting the original reparents
+  it, corrupting the still-open source document.
+- `PDFPageRangeParser` (Core): turns "1-3, 5, 7-9"-style text into
+  validated `[ClosedRange<Int>]`, pulled out specifically so its edge
+  cases (empty input, reversed ranges, out-of-bounds, whitespace) have
+  their own tests independent of the split engine.
+- `PDFMergeView` / `PDFSplitView` (app target): merge shows a reorderable
+  file list (up/down buttons, not drag-and-drop — see DECISIONS.md) and
+  saves via `NSSavePanel`; split shows "every page" vs. custom-range mode
+  and saves all outputs via an `NSOpenPanel` folder picker, since there
+  can be many output files from one split.
+
+Unlike Image Compressor, these run synchronously on the main thread
+rather than via `Task.detached` — see DECISIONS.md.
+
 ## Processing model
 
-Each tool currently runs its own processing inline (`Task` + off-main-thread
-work) rather than through a shared job queue. There's still only one tool
-doing real work, so a shared queue/batch system would be speculative;
-revisit once a second tool needs batching or cross-tool progress UI.
+Each tool currently runs its own processing inline rather than through a
+shared job queue. There's still no tool with a real need for background
+batching (Image Compressor's search is fast enough inline on a background
+task; PDF operations are fast enough to run synchronously — see
+DECISIONS.md for both), so a shared queue would be speculative; revisit
+once a tool actually needs batching or cross-tool progress UI.
