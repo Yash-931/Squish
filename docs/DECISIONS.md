@@ -2,6 +2,67 @@
 
 Short log of non-obvious tradeoffs. Newest first.
 
+## NSSavePanel instead of SwiftUI's `.fileExporter`
+
+**Context:** Image Compressor needs a "Save As…" flow for the compressed
+output.
+
+**Problem:** `.fileExporter(isPresented:data:contentType:defaultFilename:onCompletion:)`
+failed to compile with "no exact matches," reporting two identical-looking
+candidate signatures — an overload ambiguity on this SDK, not a logic
+error on our side.
+
+**Decision:** Use AppKit's `NSSavePanel` directly (this is a macOS-only
+app, so that's not a portability loss). Simpler, one unambiguous API, full
+control over the panel.
+
+**Revisit if:** a future SDK resolves the `.fileExporter` ambiguity and a
+reason to prefer the SwiftUI-native API shows up (there isn't one now).
+
+## Split into `MacEverythingCore` (library) + `MacEverything` (executable)
+
+**Context:** Image Compressor's core algorithm (binary-search JPEG quality
+to hit a target size) is non-trivial and needed real unit tests, not just
+"does the app launch" smoke checks.
+
+**Decision:** Pulled `Tool`/`ToolRegistry`/engines into a separate
+`MacEverythingCore` library target. `Tests/MacEverythingCoreTests` depends
+on the library directly, sidestepping any question of whether SwiftPM's
+test targets can cleanly test an `executableTarget`. The app target now
+depends on Core and holds only UI.
+
+**Tradeoff:** One more target to keep in sync (public access modifiers on
+anything the app target needs to see). Worth it: every future tool's
+non-UI logic gets this for free.
+
+## Always output JPEG from Image Compressor, regardless of input format
+
+**Context:** Needed a format whose encoder exposes a quality knob to
+search over.
+
+**Decision:** Always re-encode to JPEG. PNG is lossless (no quality knob,
+can't hit an arbitrary target size without touching resolution only);
+HEIC would work too but adds encoder complexity for no real benefit yet.
+Transparency gets flattened away, same as any JPEG export — called out in
+the tool's own UI copy, not hidden.
+
+**Revisit if:** someone needs transparency preserved — would mean adding a
+separate PNG/quantization-based path, not extending the JPEG one.
+
+## Best-effort target size, never a hard failure
+
+**Context:** Some combination of image + target size is just unreachable
+(e.g. a 4K photo into 1 KB).
+
+**Decision:** `ImageCompressorEngine.compress` never throws just because
+the target wasn't met — it downscales resolution as a second lever after
+quality bottoms out, and if that still isn't enough, returns its smallest
+achieved result with `metTarget: false` so the UI can say so. Throwing is
+reserved for actual I/O/decode failures.
+
+**Why:** a tool that errors out on "can't hit your target exactly" is less
+useful than one that gets as close as possible and says so.
+
 ## Type-erase tools as `AnyTool` instead of storing `any Tool`
 
 **Context:** `ToolRegistry.tools` needs to hold a heterogeneous list of

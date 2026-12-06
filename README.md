@@ -19,6 +19,7 @@ they are.
 ```sh
 swift build   # compile
 swift run     # compile and launch
+swift test    # run MacEverythingCore's unit tests
 ```
 
 Or open `Package.swift` directly in Xcode.

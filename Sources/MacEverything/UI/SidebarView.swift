@@ -1,4 +1,5 @@
 import SwiftUI
+import MacEverythingCore
 
 struct SidebarView: View {
     @ObservedObject private var registry = ToolRegistry.shared

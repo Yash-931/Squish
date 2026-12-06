@@ -4,14 +4,14 @@ import Foundation
 /// here; the sidebar and detail views just read from this list, so adding a
 /// tool never requires touching the UI code.
 @MainActor
-final class ToolRegistry: ObservableObject {
-    static let shared = ToolRegistry()
+public final class ToolRegistry: ObservableObject {
+    public static let shared = ToolRegistry()
 
-    @Published private(set) var tools: [AnyTool] = []
+    @Published public private(set) var tools: [AnyTool] = []
 
     private init() {}
 
-    func register(_ tool: some Tool) {
+    public func register(_ tool: some Tool) {
         tools.append(AnyTool(tool))
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 /// A single utility (image compressor, PDF merger, etc.) that plugs into the app.
 /// New tools implement this and register with `ToolRegistry` — nothing else
 /// in the app needs to know about them.
-protocol Tool {
+public protocol Tool {
     var id: String { get }
     var name: String { get }
     var systemImage: String { get }
@@ -16,18 +16,18 @@ protocol Tool {
 /// than `any Tool` directly) so SwiftUI lists can key off a concrete,
 /// `Identifiable` type instead of an existential's associated-type-witness
 /// `id`, which trips a compiler crash with keypaths like `\.id`.
-struct AnyTool: Identifiable {
-    let id: String
-    let name: String
-    let systemImage: String
+public struct AnyTool: Identifiable {
+    public let id: String
+    public let name: String
+    public let systemImage: String
     private let viewBuilder: () -> AnyView
 
-    init(_ tool: some Tool) {
+    public init(_ tool: some Tool) {
         id = tool.id
         name = tool.name
         systemImage = tool.systemImage
         viewBuilder = tool.makeView
     }
 
-    func makeView() -> AnyView { viewBuilder() }
+    public func makeView() -> AnyView { viewBuilder() }
 }

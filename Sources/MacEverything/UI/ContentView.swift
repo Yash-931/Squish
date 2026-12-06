@@ -1,4 +1,5 @@
 import SwiftUI
+import MacEverythingCore
 
 struct ContentView: View {
     @ObservedObject private var registry = ToolRegistry.shared
